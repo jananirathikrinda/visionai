@@ -10,14 +10,11 @@ lerna-debug.log*
 
 # Dependencies and build files
 node_modules/
+frontend/node_modules/
 dist/
-dist-ssr/
-*.local
-
-# Environment variables
+frontend/dist/
 .env
 .env.local
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -28,3 +25,5 @@ dist-ssr/
 *.njsproj
 *.sln
 *.sw?
+
+
