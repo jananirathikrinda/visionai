@@ -1,0 +1,797 @@
+
+/* =========================================
+   VISIONAI - IMAGE DISCOVERY
+   Burgundy, Wine and Cream Theme
+========================================= */
+
+.discovery-section {
+  margin: 45px 0;
+  padding: 30px;
+  background: #fff9f5;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* =========================================
+   HEADING
+========================================= */
+
+.discovery-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.discovery-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.discovery-heading h2 {
+  margin: 12px 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  color: var(--burgundy);
+}
+
+.discovery-heading h2 span {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.discovery-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* =========================================
+   SEARCH BAR
+========================================= */
+
+.discovery-search {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 8px 10px 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--accent);
+  transition: border-color 0.2s ease;
+}
+
+.discovery-search:focus-within {
+  border-color: #b77d88;
+}
+
+.discovery-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--burgundy);
+  font-size: 13px;
+}
+
+.discovery-search button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 17px;
+  background: var(--burgundy);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.discovery-search button:hover {
+  background: var(--accent);
+}
+
+.discovery-search button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.discovery-search .clear-search {
+  border: none;
+  background: transparent;
+  color: #947e79;
+  padding: 5px;
+  cursor: pointer;
+}
+
+/* =========================================
+   SEARCH SUGGESTIONS
+========================================= */
+
+.discovery-suggestions {
+  max-width: 850px;
+  margin: 18px auto;
+}
+
+.discovery-suggestions > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.suggestion-list button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: white;
+  color: var(--burgundy);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.suggestion-list button:hover {
+  background: var(--burgundy);
+  color: white;
+}
+
+/* =========================================
+   CATEGORIES
+========================================= */
+
+.discovery-category-section {
+  margin: 22px 0 16px;
+}
+
+.discovery-category-heading {
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: #9c8582;
+  text-align: center;
+}
+
+.discovery-categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.discovery-categories button {
+  border: 1px solid #eadbd7;
+  background: #fffaf8;
+  color: #786663;
+  border-radius: 25px;
+  padding: 10px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.discovery-categories button:hover {
+  background: #f7e7e8;
+  border-color: #e5c5ca;
+  transform: translateY(-2px);
+}
+
+.discovery-categories button.category-active {
+  background: #b77d88;
+  color: white;
+  border-color: #b77d88;
+}
+
+/* =========================================
+   RECENT SEARCHES
+========================================= */
+
+.discovery-history {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.discovery-history span {
+  font-size: 11px;
+  color: #927e79;
+}
+
+.discovery-history button {
+  border: none;
+  border-radius: 15px;
+  background: #f5ece8;
+  padding: 7px 11px;
+  font-size: 10px;
+  color: #79645e;
+  cursor: pointer;
+}
+
+.discovery-history button:hover {
+  background: #ead5d8;
+}
+
+/* =========================================
+   RESULTS HEADING
+========================================= */
+
+.discovery-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 30px 0 17px;
+}
+
+.discovery-results-heading h3 {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  color: var(--burgundy);
+}
+
+.discovery-results-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.favorites-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #eadbd7;
+  background: white;
+  color: #786663;
+  border-radius: 20px;
+  padding: 9px 13px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.favorites-toggle:hover,
+.favorites-toggle.favorites-active {
+  color: #d85c77;
+  background: #fff0f3;
+  border-color: #edc3ce;
+}
+
+/* =========================================
+   PINTEREST MASONRY GALLERY
+========================================= */
+
+.discovery-grid {
+  display: block;
+  columns: 4 180px;
+  column-gap: 16px;
+  margin-top: 20px;
+}
+
+.discovery-card {
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 16px;
+  break-inside: avoid;
+  position: relative;
+  border-radius: 13px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045);
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.discovery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.10);
+}
+
+/* =========================================
+   IMAGE WRAPPER
+========================================= */
+
+.discovery-image-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  min-height: 155px;
+  background: #f1e9e4;
+}
+
+.discovery-image-wrapper img {
+  width: 100%;
+  height: 155px;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+.discovery-image-wrapper.image-load-failed {
+  min-height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.discovery-image-wrapper.image-load-failed::after {
+  content: "Image unavailable";
+  color: #927e79;
+  font-size: 11px;
+}
+/* Varied image heights */
+
+.discovery-card:nth-child(3n)
+.discovery-image-wrapper img {
+  height: 190px;
+}
+
+.discovery-card:nth-child(4n)
+.discovery-image-wrapper img {
+  height: 130px;
+}
+
+.discovery-card:nth-child(5n)
+.discovery-image-wrapper img {
+  height: 175px;
+}
+
+.discovery-card:hover
+.discovery-image-wrapper img {
+  transform: scale(1.05);
+}
+
+/* =========================================
+   FAVORITE BUTTON
+========================================= */
+
+.image-favorite-button {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: 0.2s ease;
+}
+
+.image-favorite-button:hover {
+  transform: scale(1.1);
+}
+
+.image-favorite-button.is-favorite {
+  color: #e45b75;
+}
+
+/* =========================================
+   HOVER ACTIONS
+========================================= */
+
+.discovery-card-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 7px;
+  background: linear-gradient(
+    transparent,
+    rgba(43, 23, 27, 0.75)
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+.discovery-card:hover .discovery-card-overlay {
+  opacity: 1;
+}
+
+.discovery-card-overlay button {
+  border: none;
+  border-radius: 7px;
+  padding: 8px 10px;
+  background: white;
+  color: #39302e;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.discovery-card-overlay button:hover {
+  background: #f5dce2;
+}
+
+/* =========================================
+   IMAGE INFORMATION
+========================================= */
+
+.discovery-card-info {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.discovery-card-info span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #413936;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discovery-card-info a {
+  font-size: 10px;
+  color: #a17a83;
+  text-decoration: none;
+}
+
+.discovery-card-info a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================
+   LOADING AND EMPTY STATES
+========================================= */
+
+.discovery-loading,
+.discovery-empty {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.loading-spinner {
+  animation: discovery-spin 1s linear infinite;
+}
+
+@keyframes discovery-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.discovery-error {
+  margin-top: 20px;
+  text-align: center;
+  color: #A13A42;
+  font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .discovery-grid {
+    columns: 3 160px;
+  }
+}
+
+@media (max-width: 650px) {
+  .discovery-section {
+    padding: 18px;
+  }
+
+  .discovery-heading h2 {
+    font-size: 27px;
+  }
+
+  .discovery-search {
+    flex-wrap: wrap;
+  }
+
+  .discovery-search input {
+    width: calc(100% - 40px);
+  }
+
+  .discovery-search button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .discovery-grid {
+    columns: 2 125px;
+    column-gap: 10px;
+  }
+
+  .discovery-card {
+    margin-bottom: 10px;
+  }
+
+  .discovery-image-wrapper img {
+    height: 125px;
+  }
+
+  .discovery-card:nth-child(3n)
+  .discovery-image-wrapper img {
+    height: 155px;
+  }
+
+  .discovery-card:nth-child(4n)
+  .discovery-image-wrapper img {
+    height: 120px;
+  }
+
+  .discovery-card-overlay {
+    opacity: 1;
+    padding: 8px 4px;
+  }
+
+  .discovery-card-overlay button {
+    font-size: 9px;
+    padding: 6px;
+  }
+
+  .discovery-categories {
+    gap: 6px;
+  }
+
+  .discovery-categories button {
+    padding: 8px 12px;
+  }
+}
+
+/* =========================================
+   SEARCH SUGGESTIONS
+========================================= */
+
+.discovery-suggestions {
+  max-width: 850px;
+  margin: 16px auto 22px;
+}
+
+.discovery-suggestions > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.suggestion-list button {
+  padding: 9px 13px;
+  border: 1px solid #eadbd7;
+  border-radius: 20px;
+  background: white;
+  color: var(--burgundy);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.suggestion-list button:hover {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.suggestion-list button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   IMAGE ADDED NOTIFICATION
+========================================= */
+
+.discovery-toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 15px 21px;
+  border-radius: 9px;
+
+  background: var(--burgundy);
+  color: white;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  box-shadow: 0 6px 25px rgba(43, 23, 27, 0.22);
+
+  animation: toast-appear 0.3s ease;
+}
+
+.toast-check {
+  width: 23px;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: #e8bfcB;
+  color: var(--burgundy);
+  font-weight: 800;
+}
+
+@keyframes toast-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .discovery-toast {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    justify-content: center;
+    font-size: 12px;
+  }
+}
+
+/* ======================================
+   RELATED SEARCH SUGGESTIONS
+====================================== */
+
+.discovery-suggestions {
+  margin: 18px 0 22px;
+}
+
+.discovery-suggestions > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 11px;
+  color: #8e7478;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.suggestion-list button {
+  border: 1px solid #e7d6d0;
+  background: #fff9f5;
+  color: #6d3443;
+  border-radius: 20px;
+  padding: 8px 13px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.suggestion-list button:hover {
+  background: #4a1724;
+  color: white;
+  border-color: #4a1724;
+}
+
+.suggestion-list button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ======================================
+   IMAGE ADDED NOTIFICATION
+====================================== */
+
+.discovery-toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 14px 20px;
+
+  background: #4a1724;
+  color: #fff9f5;
+
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(43, 23, 27, 0.2);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  animation: toastAppear 0.25s ease-out;
+}
+
+.toast-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 23px;
+  height: 23px;
+
+  background: #e8bfcB;
+  color: #4a1724;
+
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+@keyframes toastAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .discovery-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    justify-content: center;
+  }
+}

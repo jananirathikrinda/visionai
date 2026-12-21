@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
+
 import {
   Sparkles,
   Upload,
@@ -15,10 +16,12 @@ import {
   ImagePlus,
   Move,
 } from 'lucide-react'
+
 import './App.css'
-import DraggableImage from './components/DraggableImage'
+import ImageDiscovery from './components/ImageDiscovery.jsx'
+
 // ======================================
-// VISIONAI - SMART AUTO ARRANGE ENGINE
+// BACKGROUND OPTIONS
 // ======================================
 
 const backgrounds = [
@@ -29,18 +32,66 @@ const backgrounds = [
   { name: 'White', color: '#FFF9F5' },
 ]
 
-const layoutNames = ['editorial', 'grid', 'scrapbook']
+// ======================================
+// IMAGE URL HELPERS
+// ======================================
 
-// Smart arrangement algorithm
+function getImageUrls(image) {
+  return [
+    ...(image.imageUrls || []),
+    image.url,
+    image.originalUrl,
+  ].filter((url, index, urls) =>
+    url && urls.indexOf(url) === index
+  )
+}
+
+function revokeLocalImageUrl(url) {
+  if (url?.startsWith('blob:')) {
+    URL.revokeObjectURL(url)
+  }
+}
+
+// ======================================
+// SMART ARRANGEMENT ENGINE
+// ======================================
+
 function arrangeImages(images, style) {
   if (!images.length) return []
 
-  // Find the image with the largest pixel area.
   const sorted = [...images].sort((a, b) => {
     const areaA = (a.width || 1) * (a.height || 1)
     const areaB = (b.width || 1) * (b.height || 1)
+
     return areaB - areaA
   })
+
+  // Each pattern is [column span, row span].
+  const editorialPattern = [
+    [2, 2],
+    [1, 2],
+    [1, 1],
+    [2, 1],
+    [1, 1],
+    [1, 1],
+    [2, 2],
+    [1, 1],
+    [1, 2],
+    [1, 1],
+    [2, 1],
+    [1, 1],
+  ]
+
+  const scrapbookPattern = [
+    [2, 2],
+    [1, 2],
+    [1, 1],
+    [2, 1],
+    [1, 1],
+    [1, 2],
+    [2, 1],
+    [1, 1],
+  ]
 
   return sorted.map((image, index) => {
     let colSpan = 1
@@ -48,44 +99,26 @@ function arrangeImages(images, style) {
     let rotation = 0
 
     if (style === 'editorial') {
-      // A large hero image followed by supporting images.
-      if (index === 0) {
-        colSpan = 2
-        rowSpan = 2
-      } else if (index === 1) {
-        colSpan = 2
-        rowSpan = 1
-      } else if (index % 5 === 0) {
-        colSpan = 2
-        rowSpan = 1
-      }
+      const pattern =
+        editorialPattern[index % editorialPattern.length]
+
+      colSpan = pattern[0]
+      rowSpan = pattern[1]
     }
 
     if (style === 'grid') {
       colSpan = 1
       rowSpan = 1
-      rotation = 0
     }
 
     if (style === 'scrapbook') {
-      const patterns = [
-        [2, 2],
-        [1, 2],
-        [2, 1],
-        [1, 1],
-        [2, 2],
-        [1, 1],
-        [2, 1],
-        [1, 2],
-      ]
-
-      const pattern = patterns[index % patterns.length]
+      const pattern =
+        scrapbookPattern[index % scrapbookPattern.length]
 
       colSpan = pattern[0]
       rowSpan = pattern[1]
 
-      // Subtle, alternating rotation.
-      rotation = index % 2 === 0 ? -2 : 2
+      rotation = index % 2 === 0 ? -1.5 : 1.5
     }
 
     return {
@@ -97,6 +130,144 @@ function arrangeImages(images, style) {
   })
 }
 
+// ======================================
+// FIND COLLAGE POSITIONS
+// Used by both screen and export
+// ======================================
+
+function getGridPlacements(images, columns = 4) {
+  const occupied = []
+  const placements = []
+
+  const isAvailable = (row, col, rowSpan, colSpan) => {
+    for (let r = row; r < row + rowSpan; r++) {
+      for (let c = col; c < col + colSpan; c++) {
+        if (c >= columns || occupied[r]?.[c]) {
+          return false
+        }
+      }
+    }
+
+    return true
+  }
+
+  images.forEach(image => {
+    const colSpan = Math.min(image.colSpan || 1, columns)
+    const rowSpan = image.rowSpan || 1
+
+    let found = false
+    let row = 0
+    let col = 0
+
+    while (!found) {
+      for (let r = 0; r < 1000 && !found; r++) {
+        for (let c = 0; c < columns; c++) {
+          if (
+            isAvailable(r, c, rowSpan, colSpan)
+          ) {
+            row = r
+            col = c
+            found = true
+            break
+          }
+        }
+      }
+
+      if (!found) break
+    }
+
+    if (found) {
+      for (let r = row; r < row + rowSpan; r++) {
+        if (!occupied[r]) occupied[r] = []
+
+        for (let c = col; c < col + colSpan; c++) {
+          occupied[r][c] = true
+        }
+      }
+
+      placements.push({
+        image,
+        row,
+        col,
+        rowSpan,
+        colSpan,
+      })
+    }
+  })
+
+  return placements
+}
+
+// ======================================
+// LOAD IMAGE WITH FALLBACK URLS
+// ======================================
+
+async function loadImageForExport(image) {
+  const urls = getImageUrls(image)
+
+  for (const url of urls) {
+    const result = await new Promise(resolve => {
+      const element = new Image()
+
+      element.onload = () => resolve(element)
+      element.onerror = () => resolve(null)
+
+      if (!url.startsWith('blob:')) {
+        element.crossOrigin = 'anonymous'
+      }
+
+      element.src = url
+    })
+
+    if (result) return result
+  }
+
+  return null
+}
+
+// ======================================
+// DRAW IMAGE USING COVER BEHAVIOUR
+// ======================================
+
+function drawCoverImage(ctx, image, x, y, width, height) {
+  const sourceWidth = image.naturalWidth
+  const sourceHeight = image.naturalHeight
+
+  if (!sourceWidth || !sourceHeight) return
+
+  const sourceRatio = sourceWidth / sourceHeight
+  const targetRatio = width / height
+
+  let sx = 0
+  let sy = 0
+  let sw = sourceWidth
+  let sh = sourceHeight
+
+  if (sourceRatio > targetRatio) {
+    sw = sourceHeight * targetRatio
+    sx = (sourceWidth - sw) / 2
+  } else {
+    sh = sourceWidth / targetRatio
+    sy = (sourceHeight - sh) / 2
+  }
+
+  ctx.drawImage(
+    image,
+    sx,
+    sy,
+    sw,
+    sh,
+    x,
+    y,
+    width,
+    height
+  )
+}
+
+// ======================================
+// MAIN APPLICATION
+// ======================================
+
 function App() {
   const [images, setImages] = useState([])
   const [boardName, setBoardName] = useState('My Dream Life')
@@ -104,67 +275,118 @@ function App() {
   const [background, setBackground] = useState('#F8EEE7')
   const [selectedImage, setSelectedImage] = useState(null)
   const [isArranged, setIsArranged] = useState(false)
-  const [editorMode, setEditorMode] = useState('auto')
 
   const fileInputRef = useRef(null)
   const imagesRef = useRef([])
 
-  // Keep the latest images available for cleanup.
   imagesRef.current = images
 
-  // Revoke image URLs when the component is removed.
+  // ======================================
+  // CLEANUP
+  // ======================================
+
   useEffect(() => {
     return () => {
-      imagesRef.current.forEach((image) => {
-        URL.revokeObjectURL(image.url)
+      imagesRef.current.forEach(image => {
+        revokeLocalImageUrl(image.url)
       })
     }
   }, [])
 
   // ======================================
-  // IMAGE UPLOAD
+  // ADD DISCOVERED IMAGE
   // ======================================
 
-  const handleImageUpload = (event) => {
+  const addDiscoveredImage = image => {
+    const alreadyAdded = images.some(item =>
+      item.sourceUrl &&
+      item.sourceUrl === image.sourceUrl
+    )
+
+    if (alreadyAdded) {
+      return false
+    }
+
+    const imageUrls = getImageUrls(image)
+
+    if (!imageUrls.length) {
+      return false
+    }
+
+    const newImage = {
+      id: crypto.randomUUID(),
+
+      url: imageUrls[0],
+      imageUrls,
+
+      name: image.title || 'Inspiration Image',
+
+      width: image.width || 1,
+      height: image.height || 1,
+
+      colSpan: 1,
+      rowSpan: 1,
+      rotation: 0,
+
+      sourceUrl: image.sourceUrl,
+      originalUrl: image.originalUrl,
+      attribution: image.attribution,
+    }
+
+    setImages(previous => [...previous, newImage])
+
+    setSelectedImage(null)
+    setIsArranged(false)
+
+    return true
+  }
+
+  // ======================================
+  // UPLOAD IMAGES
+  // ======================================
+
+  const handleImageUpload = event => {
     const files = Array.from(event.target.files || [])
 
-    const validFiles = files.filter((file) =>
+    const validFiles = files.filter(file =>
       file.type.startsWith('image/')
     )
 
-  const newImages = validFiles.map((file, index) => ({
-  id: crypto.randomUUID(),
-  url: URL.createObjectURL(file),
-  name: file.name,
-  width: 1,
-  height: 1,
+    const newImages = validFiles.map(file => {
+      const url = URL.createObjectURL(file)
 
-  // Initial position of each image
-  x: 35 + ((images.length + index) % 3) * 210,
-  y: 110 + Math.floor((images.length + index) / 3) * 190,
+      return {
+        id: crypto.randomUUID(),
 
-  // Initial size of each image
-  boxWidth: 190,
-  boxHeight: 170,
+        url,
+        imageUrls: [url],
 
-  colSpan: 1,
-  rowSpan: 1,
-  rotation: 0,
-}))
+        name: file.name,
 
-    setImages((previous) => [...previous, ...newImages])
+        width: 1,
+        height: 1,
+
+        colSpan: 1,
+        rowSpan: 1,
+        rotation: 0,
+      }
+    })
+
+    setImages(previous => [...previous, ...newImages])
+
     setIsArranged(false)
-
-    // Allow selecting the same image again.
     event.target.value = ''
   }
 
-  // Read dimensions of uploaded images.
+  // ======================================
+  // READ IMAGE DIMENSIONS
+  // ======================================
+
   const handleImageLoad = (id, event) => {
     const { naturalWidth, naturalHeight } = event.currentTarget
 
-    setImages((previous) =>
-      previous.map((image) =>
+    setImages(previous =>
+      previous.map(image =>
         image.id === id
           ? {
               ...image,
@@ -180,48 +402,36 @@ function App() {
   // REMOVE IMAGE
   // ======================================
 
-const removeImage = (id) => {
-  setImages((previous) => {
-    const imageToRemove = previous.find(
-      (image) => image.id === id
-    )
+  const removeImage = id => {
+    setImages(previous => {
+      const imageToRemove = previous.find(
+        image => image.id === id
+      )
 
-    if (imageToRemove) {
-      URL.revokeObjectURL(imageToRemove.url)
-    }
+      if (imageToRemove) {
+        revokeLocalImageUrl(imageToRemove.url)
+      }
 
-    return previous.filter((image) => image.id !== id)
-  })
+      return previous.filter(image => image.id !== id)
+    })
 
-  setSelectedImage(null)
-  setIsArranged(false)
-}
+    setSelectedImage(null)
+    setIsArranged(false)
+  }
 
-
-// Update image position, size, or rotation
-const updateImage = (id, updates) => {
-  setImages((previous) =>
-    previous.map((image) =>
-      image.id === id
-        ? { ...image, ...updates }
-        : image
-    )
-  )
-}
   // ======================================
-  // SMART AUTO ARRANGE
+  // AUTO ARRANGE
   // ======================================
 
   const autoArrange = (chosenLayout = layout) => {
     if (!images.length) {
-      alert('Please upload some pictures first!')
+      alert('Please add some pictures first!')
       return
     }
 
-    setLayout(chosenLayout)
-
     const arranged = arrangeImages(images, chosenLayout)
 
+    setLayout(chosenLayout)
     setImages(arranged)
     setSelectedImage(null)
     setIsArranged(true)
@@ -231,11 +441,15 @@ const updateImage = (id, updates) => {
   // CHANGE LAYOUT
   // ======================================
 
-  const changeLayout = (newLayout) => {
+  const changeLayout = newLayout => {
     setLayout(newLayout)
 
-    if (images.length > 0) {
-      autoArrange(newLayout)
+    if (images.length) {
+      const arranged = arrangeImages(images, newLayout)
+
+      setImages(arranged)
+      setSelectedImage(null)
+      setIsArranged(true)
     }
   }
 
@@ -244,8 +458,8 @@ const updateImage = (id, updates) => {
   // ======================================
 
   const resetBoard = () => {
-    images.forEach((image) => {
-      URL.revokeObjectURL(image.url)
+    images.forEach(image => {
+      revokeLocalImageUrl(image.url)
     })
 
     setImages([])
@@ -254,79 +468,150 @@ const updateImage = (id, updates) => {
   }
 
   // ======================================
-  // DOWNLOAD BOARD
+  // EXPORT VISION BOARD
   // ======================================
 
   const downloadBoard = async () => {
-    const canvas = document.createElement('canvas')
-    const ctx = canvas.getContext('2d')
+    if (!images.length) return
 
-    if (!ctx || images.length === 0) return
-
-    const columns = layout === 'grid' ? 3 : 4
+    const columns = 4
     const cellWidth = 300
     const cellHeight = 220
-    const gap = 16
+    const gap = 12
+    const padding = 28
 
-    const placements = arrangeImages(images, layout)
+    const arranged = arrangeImages(images, layout)
 
-    // Create a simple export grid.
-    const rows = Math.max(
+    const placements = getGridPlacements(arranged, columns)
+
+    const totalRows = Math.max(
       1,
-      Math.ceil(placements.length / columns)
+      ...placements.map(
+        item => item.row + item.rowSpan
+      )
     )
 
-    canvas.width = columns * cellWidth + (columns + 1) * gap
-    canvas.height = rows * cellHeight + (rows + 1) * gap
+    const canvas = document.createElement('canvas')
+
+    canvas.width =
+      columns * cellWidth +
+      (columns - 1) * gap +
+      padding * 2
+
+    canvas.height =
+      totalRows * cellHeight +
+      Math.max(0, totalRows - 1) * gap +
+      padding * 2 +
+      110
+
+    const ctx = canvas.getContext('2d')
+
+    if (!ctx) return
 
     ctx.fillStyle = background
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-    const loadedImages = await Promise.all(
-      placements.map(
-        (image) =>
-          new Promise((resolve) => {
-            const element = new Image()
-            element.onload = () => resolve({ image, element })
-            element.onerror = () => resolve(null)
-            element.src = image.url
-          })
-      )
+    // Board heading
+    ctx.fillStyle = '#4A1724'
+    ctx.textAlign = 'center'
+    ctx.font = 'bold 22px Georgia'
+
+    ctx.fillText(
+      boardName || 'My Dream Life',
+      canvas.width / 2,
+      65
     )
 
-    loadedImages.forEach((item, index) => {
+    ctx.font = '12px Arial'
+    ctx.fillText(
+      'MY VISION BOARD',
+      canvas.width / 2,
+      88
+    )
+
+    const loadedImages = await Promise.all(
+      placements.map(async placement => {
+        const element = await loadImageForExport(
+          placement.image
+        )
+
+        return element
+          ? { ...placement, element }
+          : null
+      })
+    )
+
+    loadedImages.forEach(item => {
       if (!item) return
 
-      const { element } = item
-      const col = index % columns
-      const row = Math.floor(index / columns)
+      const {
+        image,
+        element,
+        row,
+        col,
+        rowSpan,
+        colSpan,
+      } = item
 
-      const x = gap + col * (cellWidth + gap)
-      const y = gap + row * (cellHeight + gap)
+      const x = padding + col * (cellWidth + gap)
+
+      const y =
+        110 + padding + row * (cellHeight + gap)
+
+      const width =
+        colSpan * cellWidth + (colSpan - 1) * gap
+
+      const height =
+        rowSpan * cellHeight + (rowSpan - 1) * gap
 
       ctx.save()
 
       if (layout === 'scrapbook') {
-        ctx.translate(x + cellWidth / 2, y + cellHeight / 2)
-        ctx.rotate((index % 2 === 0 ? -2 : 2) * Math.PI / 180)
-        ctx.drawImage(
+        ctx.translate(
+          x + width / 2,
+          y + height / 2
+        )
+
+        ctx.rotate(
+          (image.rotation || 0) * Math.PI / 180
+        )
+
+        drawCoverImage(
+          ctx,
           element,
-          -cellWidth / 2,
-          -cellHeight / 2,
-          cellWidth,
-          cellHeight
+          -width / 2,
+          -height / 2,
+          width,
+          height
         )
       } else {
-        ctx.drawImage(element, x, y, cellWidth, cellHeight)
+        drawCoverImage(
+          ctx,
+          element,
+          x,
+          y,
+          width,
+          height
+        )
       }
 
       ctx.restore()
     })
 
-    const link = document.createElement('a')
-    link.download = 'VisionAI-Vision-Board.png'
-    link.href = canvas.toDataURL('image/png')
-    link.click()
+    try {
+      const link = document.createElement('a')
+
+      link.download = 'VisionAI-Vision-Board.png'
+      link.href = canvas.toDataURL('image/png')
+
+      link.click()
+    } catch (error) {
+      console.error('Export error:', error)
+
+      alert(
+        'Export failed. An external image may not allow downloading. Try removing that image and exporting again.'
+      )
+    }
   }
 
   // ======================================
@@ -387,16 +672,18 @@ const updateImage = (id, updates) => {
         <section className="editor-toolbar">
 
           <div className="board-name-control">
+
             <label>YOUR BOARD NAME</label>
 
             <input
               type="text"
               value={boardName}
-              onChange={(event) =>
+              onChange={event =>
                 setBoardName(event.target.value)
               }
               placeholder="Name your vision board"
             />
+
           </div>
 
           <div className="layout-control">
@@ -452,6 +739,12 @@ const updateImage = (id, updates) => {
 
         </section>
 
+        {/* IMAGE DISCOVERY */}
+
+        <ImageDiscovery
+          onAddImage={addDiscoveredImage}
+        />
+
         {/* BACKGROUND SELECTOR */}
 
         <section className="background-control">
@@ -463,12 +756,14 @@ const updateImage = (id, updates) => {
 
           <div className="color-options">
 
-            {backgrounds.map((item) => (
+            {backgrounds.map(item => (
 
               <button
                 key={item.name}
                 className={`color-option ${
-                  background === item.color ? 'color-selected' : ''
+                  background === item.color
+                    ? 'color-selected'
+                    : ''
                 }`}
                 style={{ backgroundColor: item.color }}
                 title={item.name}
@@ -486,7 +781,7 @@ const updateImage = (id, updates) => {
 
         </section>
 
-        {/* VISION BOARD CANVAS */}
+        {/* VISION BOARD */}
 
         <section
           className={`board-canvas ${layout}-layout`}
@@ -509,7 +804,8 @@ const updateImage = (id, updates) => {
               <h3>Add your inspiration</h3>
 
               <p>
-                Upload images that represent your dreams and goals.
+                Upload images or discover pictures above
+                that represent your dreams and goals.
               </p>
 
               <button
@@ -522,7 +818,7 @@ const updateImage = (id, updates) => {
 
           )}
 
-          {/* IMAGE COLLECTION */}
+          {/* COLLAGE */}
 
           {images.length > 0 && (
 
@@ -533,30 +829,63 @@ const updateImage = (id, updates) => {
                 <div
                   key={image.id}
                   className={`board-image ${
-                    selectedImage === image.id ? 'active-image' : ''
+                    selectedImage === image.id
+                      ? 'active-image'
+                      : ''
                   }`}
                   style={{
-                    gridColumn: `span ${image.colSpan || 1}`,
-                    gridRow: `span ${image.rowSpan || 1}`,
                     '--tilt': `${image.rotation || 0}deg`,
+                    '--col-span': image.colSpan || 1,
+                    '--row-span': image.rowSpan || 1,
                   }}
                   onClick={() => setSelectedImage(image.id)}
                 >
 
                   <img
                     src={image.url}
-                    alt={image.name}
-                    onLoad={(event) =>
+                    alt={image.name || 'VisionAI inspiration'}
+                    loading="lazy"
+                    onLoad={event =>
                       handleImageLoad(image.id, event)
                     }
+                    onError={event => {
+                      const img = event.currentTarget
+                      const urls = getImageUrls(image)
+
+                      const currentIndex = Number(
+                        img.dataset.fallbackIndex || 0
+                      )
+
+                      const nextIndex = currentIndex + 1
+
+                      if (nextIndex < urls.length) {
+                        img.dataset.fallbackIndex =
+                          String(nextIndex)
+
+                        img.src = urls[nextIndex]
+                      } else {
+                        img.style.display = 'none'
+
+                        img.parentElement.classList.add(
+                          'image-load-failed'
+                        )
+
+                        console.error(
+                          'Could not load image:',
+                          image.name
+                        )
+                      }
+                    }}
                   />
 
                   <div className="image-controls">
 
-                    <span>0{index + 1}</span>
+                    <span>
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
 
                     <button
-                      onClick={(event) => {
+                      onClick={event => {
                         event.stopPropagation()
                         removeImage(image.id)
                       }}
@@ -578,7 +907,7 @@ const updateImage = (id, updates) => {
 
         </section>
 
-        {/* AI ARRANGE CONTROLS */}
+        {/* AUTO ARRANGE */}
 
         <section className="ai-arrange-section">
 
@@ -590,9 +919,10 @@ const updateImage = (id, updates) => {
 
             <div>
               <h3>Let VisionAI arrange it.</h3>
+
               <p>
-                Turn your uploaded pictures into a beautiful
-                composition automatically.
+                Turn your uploaded and discovered pictures
+                into a beautiful composition automatically.
               </p>
             </div>
 
@@ -603,7 +933,7 @@ const updateImage = (id, updates) => {
             <button
               className="auto-arrange-button"
               onClick={() => autoArrange()}
-              disabled={images.length === 0}
+              disabled={!images.length}
             >
               <Sparkles size={17} />
               Auto Arrange
@@ -612,7 +942,7 @@ const updateImage = (id, updates) => {
             <button
               className="regenerate-button"
               onClick={() => autoArrange(layout)}
-              disabled={images.length === 0}
+              disabled={!images.length}
               title="Regenerate arrangement"
             >
               <RefreshCw size={17} />
@@ -640,6 +970,7 @@ const updateImage = (id, updates) => {
 
           <div>
             <strong>{boardName || 'My Dream Life'}</strong>
+
             <p>
               {images.length} inspiration images
             </p>
