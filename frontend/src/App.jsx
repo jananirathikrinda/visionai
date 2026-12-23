@@ -757,181 +757,218 @@ function App() {
   // EXPORT VISION BOARD
   // ======================================
 
-  const downloadBoard = async () => {
-    if (!images.length && !textItems.length && !stickers.length) {
-      alert('Please add something to your board first!')
-      return
-    }
+  
+const downloadBoard = async () => {
+  if (!images.length && !textItems.length && !stickers.length) {
+    alert('Please add something to your board first!')
+    return
+  }
 
-    const columns = 4
-    const cellWidth = 300
-    const cellHeight = 220
-    const gap = 12
-    const padding = 28
+  // Get the selected export dimensions
+  const exportWidth = selectedCanvasSize.unit === 'mm'
+    ? Math.round((selectedCanvasSize.width / 25.4) * 300)
+    : selectedCanvasSize.width
 
-    const arranged = arrangeImages(images, layout)
+  const exportHeight = selectedCanvasSize.unit === 'mm'
+    ? Math.round((selectedCanvasSize.height / 25.4) * 300)
+    : selectedCanvasSize.height
 
-    const totalRows = Math.max(
-      1,
-      Math.ceil(arranged.length / columns)
-    )
+  const canvas = document.createElement('canvas')
 
-    const canvas = document.createElement('canvas')
+  canvas.width = exportWidth
+  canvas.height = exportHeight
 
-    canvas.width =
-      columns * cellWidth +
-      (columns - 1) * gap +
-      padding * 2
+  const ctx = canvas.getContext('2d')
 
-    canvas.height =
-      Math.max(1, totalRows) * cellHeight +
-      Math.max(0, totalRows - 1) * gap +
-      padding * 2 +
-      110
+  if (!ctx) return
 
-    const ctx = canvas.getContext('2d')
+  // Find the visible board to scale text and stickers correctly
+  const boardElement = document.querySelector('.board-canvas')
+  const boardRect = boardElement?.getBoundingClientRect()
 
-    if (!ctx) return
+  const scaleX = boardRect?.width
+    ? exportWidth / boardRect.width
+    : 1
 
-    ctx.fillStyle = background
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+  const scaleY = boardRect?.height
+    ? exportHeight / boardRect.height
+    : 1
 
-    ctx.fillStyle = '#4A1724'
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 22px Georgia'
+  // Background
+  ctx.fillStyle = background
+  ctx.fillRect(0, 0, exportWidth, exportHeight)
 
-    ctx.fillText(
-      boardName || 'My Dream Life',
-      canvas.width / 2,
-      65
-    )
+  // Title
+  const titleSize = Math.max(24, exportWidth * 0.025)
 
-    ctx.font = '12px Arial'
-    ctx.fillText(
-      'MY VISION BOARD',
-      canvas.width / 2,
-      88
-    )
+  ctx.fillStyle = '#4A1724'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = `bold ${titleSize}px Georgia`
 
-    const loadedImages = await Promise.all(
-      arranged.map(async (image, index) => {
-        const element = await loadImageForExport(image)
-        return element ? { image, element, index } : null
-      })
-    )
+  ctx.fillText(
+    boardName || 'My Dream Life',
+    exportWidth / 2,
+    exportHeight * 0.045
+  )
 
-    loadedImages.forEach(item => {
-      if (!item) return
+  ctx.font = `${Math.max(12, exportWidth * 0.012)}px Arial`
 
-      const { image, element, index } = item
+  ctx.fillText(
+    'MY VISION BOARD',
+    exportWidth / 2,
+    exportHeight * 0.075
+  )
 
-      const col = index % columns
-      const row = Math.floor(index / columns)
+  // Responsive image arrangement
+  const arranged = arrangeImages(images, layout)
 
-      const x = padding + col * (cellWidth + gap)
-      const y = 110 + padding + row * (cellHeight + gap)
+  const columns = selectedCanvasSize.orientation === 'portrait' ? 2 : 4
 
-      ctx.save()
+  const rows = Math.max(1, Math.ceil(arranged.length / columns))
 
-      if (
-        boardFormat === 'single' ||
-        boardFormat === 'notebook'
-      ) {
-        ctx.translate(
-          x + cellWidth / 2,
-          y + cellHeight / 2
-        )
+  const padding = exportWidth * 0.025
+  const gap = exportWidth * 0.01
+  const contentTop = exportHeight * 0.11
 
-        ctx.rotate(
-          (image.rotation || 0) * Math.PI / 180
-        )
+  const availableWidth = exportWidth - padding * 2
+  const availableHeight = exportHeight - contentTop - padding
 
-        drawCoverImage(
-          ctx,
-          element,
-          -cellWidth / 2,
-          -cellHeight / 2,
-          cellWidth,
-          cellHeight
-        )
-      } else {
-        drawCoverImage(
-          ctx,
-          element,
-          x,
-          y,
-          cellWidth,
-          cellHeight
-        )
-      }
+  const cellWidth =
+    (availableWidth - gap * (columns - 1)) / columns
 
-      ctx.restore()
+  const cellHeight =
+    (availableHeight - gap * (rows - 1)) / rows
+
+  // Load images
+  const loadedImages = await Promise.all(
+    arranged.map(async (image, index) => {
+      const element = await loadImageForExport(image)
+
+      return element
+        ? { image, element, index }
+        : null
     })
+  )
 
-    // DRAW TEXT ITEMS
+  // Draw images
+  loadedImages.forEach(item => {
+    if (!item) return
 
-    textItems.forEach(item => {
-      ctx.save()
+    const { image, element, index } = item
 
-      ctx.font = `${item.fontStyle || 'normal'} ${
-        item.fontWeight || 'normal'
-      } ${item.fontSize}px "${item.fontFamily}"`
+    const col = index % columns
+    const row = Math.floor(index / columns)
 
-      ctx.fillStyle = item.color
-      ctx.textAlign = 'left'
-      ctx.textBaseline = 'top'
+    const x = padding + col * (cellWidth + gap)
+    const y = contentTop + row * (cellHeight + gap)
 
-      const textLines = item.content.split('\n')
+    ctx.save()
 
-      textLines.forEach((line, index) => {
-        ctx.fillText(
-          line,
-          padding + item.x,
-          110 + padding + item.y + index * item.fontSize * 1.3
-        )
-      })
-
-      ctx.restore()
-    })
-
-    // DRAW STICKERS
-
-    stickers.forEach(sticker => {
-      ctx.save()
-
+    if (
+      boardFormat === 'single' ||
+      boardFormat === 'notebook'
+    ) {
       ctx.translate(
-        padding + sticker.x + sticker.width / 2,
-        110 + padding + sticker.y + sticker.height / 2
+        x + cellWidth / 2,
+        y + cellHeight / 2
       )
 
       ctx.rotate(
-        (sticker.rotation || 0) * Math.PI / 180
+        (image.rotation || 0) * Math.PI / 180
       )
 
-      ctx.font = `${sticker.height * 0.75}px Arial`
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-
-      ctx.fillText(sticker.emoji, 0, 0)
-
-      ctx.restore()
-    })
-
-    try {
-      const link = document.createElement('a')
-
-      link.download = 'VisionAI-Vision-Board.png'
-      link.href = canvas.toDataURL('image/png')
-
-      link.click()
-    } catch (error) {
-      console.error('Export error:', error)
-
-      alert(
-        'Export failed. An external image may not allow downloading. Try removing that image and exporting again.'
+      drawCoverImage(
+        ctx,
+        element,
+        -cellWidth / 2,
+        -cellHeight / 2,
+        cellWidth,
+        cellHeight
+      )
+    } else {
+      drawCoverImage(
+        ctx,
+        element,
+        x,
+        y,
+        cellWidth,
+        cellHeight
       )
     }
+
+    ctx.restore()
+  })
+
+  // Draw text items
+  textItems.forEach(item => {
+    ctx.save()
+
+    const fontSize = (item.fontSize || 20) * scaleY
+
+    ctx.font = `${item.fontStyle || 'normal'} ${
+      item.fontWeight || 'normal'
+    } ${fontSize}px "${item.fontFamily || 'Arial'}"`
+
+    ctx.fillStyle = item.color || '#4A1724'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'top'
+
+    const textLines = (item.content || '').split('\n')
+
+    textLines.forEach((line, index) => {
+      ctx.fillText(
+        line,
+        item.x * scaleX,
+        item.y * scaleY + index * fontSize * 1.3
+      )
+    })
+
+    ctx.restore()
+  })
+
+  // Draw stickers
+  stickers.forEach(sticker => {
+    ctx.save()
+
+    const stickerWidth = sticker.width * scaleX
+    const stickerHeight = sticker.height * scaleY
+
+    ctx.translate(
+      sticker.x * scaleX + stickerWidth / 2,
+      sticker.y * scaleY + stickerHeight / 2
+    )
+
+    ctx.rotate(
+      (sticker.rotation || 0) * Math.PI / 180
+    )
+
+    ctx.font = `${stickerHeight * 0.75}px Arial`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+
+    ctx.fillText(sticker.emoji, 0, 0)
+
+    ctx.restore()
+  })
+
+  // Download
+  try {
+    const link = document.createElement('a')
+
+    link.download = `VisionAI-${canvasSize}-Vision-Board.png`
+    link.href = canvas.toDataURL('image/png')
+
+    link.click()
+  } catch (error) {
+    console.error('Export error:', error)
+
+    alert(
+      'Export failed. An external image may not allow downloading. Try removing that image and exporting again.'
+    )
   }
+}
+
 
   // ======================================
   // MAIN UI
