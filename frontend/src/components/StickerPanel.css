@@ -1,0 +1,62 @@
+
+.sticker-panel {
+  margin: 24px 0;
+  padding: 22px;
+  background: #FFF9F5;
+  border: 1px solid #E7D6D0;
+  border-radius: 16px;
+}
+
+.sticker-panel-heading h3 {
+  margin: 0;
+  color: #4A1724;
+  font-family: 'Playfair Display', serif;
+}
+
+.sticker-panel-heading p {
+  margin: 6px 0 16px;
+  color: #8E7478;
+  font-size: 13px;
+}
+
+.sticker-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sticker-categories button {
+  border: 1px solid #E7D6D0;
+  background: #F8EEE7;
+  color: #4A1724;
+  border-radius: 20px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+
+.sticker-categories button.active-category {
+  background: #4A1724;
+  color: white;
+}
+
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+  gap: 10px;
+}
+
+.sticker-option {
+  height: 58px;
+  border: 1px solid #E7D6D0;
+  border-radius: 12px;
+  background: white;
+  font-size: 29px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.sticker-option:hover {
+  background: #F3DDE1;
+  transform: scale(1.08);
+}

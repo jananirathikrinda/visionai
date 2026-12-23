@@ -299,6 +299,7 @@ input:focus-visible {
   padding: 30px;
   border: 9px solid var(--frame);
   border-radius: 9px;
+  position: relative;
   box-shadow:
     0 8px 22px rgba(74, 23, 36, 0.12),
     inset 0 0 0 1px rgba(255, 255, 255, 0.35);
@@ -870,4 +871,777 @@ input:focus-visible {
   .ai-arrange-buttons {
     flex-direction: column;
   }
+}
+/* BOARD ITEM COUNTER */
+
+.board-stats {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  background: #F8EEE7;
+  border: 1px solid #E7D6D0;
+  border-radius: 12px;
+  color: #4A1724;
+}
+
+.stat-number {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #8E7478;
+}
+
+/* STICKER LAYER */
+
+.board-canvas {
+  position: relative;
+}
+
+.sticker-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.sticker-rnd {
+  pointer-events: auto;
+  overflow: visible !important;
+}
+
+.sticker-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: move;
+  user-select: none;
+}
+
+.sticker-emoji {
+  font-size: 48px;
+  line-height: 1;
+  filter: drop-shadow(1px 2px 2px rgba(74, 23, 36, 0.15));
+}
+
+.sticker-actions {
+  display: none;
+  position: absolute;
+  top: -30px;
+  right: 0;
+  gap: 4px;
+}
+
+.sticker-rnd:hover .sticker-actions {
+  display: flex;
+}
+
+.sticker-actions button {
+  width: 25px;
+  height: 25px;
+  border: none;
+  border-radius: 50%;
+  background: #4A1724;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* =========================================
+   OPEN NOTEBOOK CANVAS
+========================================= */
+
+.board-canvas.notebook-format {
+  padding: 28px;
+  background-color: #e9ddd0;
+  border: 9px solid #765344;
+  border-radius: 12px;
+}
+
+.notebook-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-height: 480px;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(74, 23, 36, 0.12);
+}
+
+.notebook-page {
+  min-width: 0;
+  min-height: 480px;
+  padding: 22px 18px;
+  background-color: #fffaf4;
+  background-image:
+    repeating-linear-gradient(
+      transparent,
+      transparent 27px,
+      rgba(184, 173, 154, 0.13) 28px
+    );
+}
+
+.notebook-left {
+  border-radius: 7px 0 0 7px;
+}
+
+.notebook-right {
+  border-radius: 0 7px 7px 0;
+}
+
+.notebook-page-label {
+  margin-bottom: 18px;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+.notebook-page .canvas-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 125px;
+  grid-auto-flow: dense;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.notebook-page .board-image {
+  grid-column: span 1;
+  grid-row: span 1;
+  border: 5px solid white;
+  border-radius: 3px;
+  box-shadow: 0 3px 9px rgba(74, 23, 36, 0.15);
+}
+
+.notebook-page .board-image:nth-child(3n) {
+  transform: rotate(-2deg);
+}
+
+.notebook-page .board-image:nth-child(3n + 2) {
+  transform: rotate(2deg);
+}
+
+.notebook-spine {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(
+    to right,
+    #c9b6a5,
+    #f3e6d8,
+    #c9b6a5
+  );
+  box-shadow:
+    inset 3px 0 5px rgba(74, 23, 36, 0.12),
+    inset -3px 0 5px rgba(74, 23, 36, 0.12);
+}
+
+.spine-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: rgba(74, 23, 36, 0.15);
+}
+
+.notebook-format .sticker-layer {
+  z-index: 10;
+}
+
+/* Notebook responsive layout */
+
+@media (max-width: 700px) {
+  .board-canvas.notebook-format {
+    padding: 12px;
+  }
+
+  .notebook-spread {
+    grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+    min-height: 380px;
+  }
+
+  .notebook-page {
+    min-height: 380px;
+    padding: 14px 8px;
+  }
+
+  .notebook-page-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .notebook-page .canvas-images {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 110px;
+    gap: 9px;
+  }
+}
+
+/* =========================================
+   SINGLE LARGE SCRAPBOOK PAGE
+========================================= */
+
+.board-canvas.single-format {
+  padding: 28px;
+  background-color: #d9c8b8;
+  border: 8px solid #765344;
+  border-radius: 12px;
+}
+
+.single-scrapbook-page {
+  position: relative;
+  width: 100%;
+  min-height: 540px;
+  padding: 30px;
+  overflow: hidden;
+  border-radius: 5px;
+
+  background-color: #fffaf3;
+  background-image:
+    radial-gradient(
+      rgba(122, 41, 61, 0.045) 0.7px,
+      transparent 0.7px
+    );
+  background-size: 8px 8px;
+
+  box-shadow: 0 8px 24px rgba(74, 23, 36, 0.13);
+}
+
+.scrapbook-page-heading {
+  margin-bottom: 28px;
+  text-align: center;
+  color: var(--accent);
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  letter-spacing: 3px;
+}
+
+.scrapbook-heading-line {
+  width: 90px;
+  height: 1px;
+  margin: 12px auto 0;
+  background: var(--accent);
+  opacity: 0.5;
+}
+
+.single-scrapbook-page .canvas-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 180px;
+  grid-auto-flow: dense;
+  gap: 22px;
+  align-items: start;
+}
+
+.single-scrapbook-page .board-image {
+  position: relative;
+  min-width: 0;
+  padding: 9px 9px 24px;
+  background: #fff;
+  border: 1px solid #eee4dc;
+  border-radius: 2px;
+  box-shadow: 0 5px 13px rgba(74, 23, 36, 0.16);
+  overflow: visible;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.single-scrapbook-page .board-image:nth-child(3n + 1) {
+  transform: rotate(-3deg);
+}
+
+.single-scrapbook-page .board-image:nth-child(3n + 2) {
+  transform: rotate(2deg);
+}
+
+.single-scrapbook-page .board-image:nth-child(3n) {
+  transform: rotate(-1deg);
+}
+
+.single-scrapbook-page .board-image:hover {
+  z-index: 5;
+  transform: rotate(0deg) scale(1.04);
+  box-shadow: 0 10px 22px rgba(74, 23, 36, 0.22);
+}
+
+.single-scrapbook-page .board-image img {
+  width: 100%;
+  height: 145px;
+  display: block;
+  object-fit: cover;
+  border-radius: 1px;
+}
+
+.scrapbook-empty-message {
+  margin-top: 70px;
+  text-align: center;
+  color: #9b8580;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 18px;
+}
+
+.single-format .sticker-layer {
+  z-index: 10;
+}
+
+@media (max-width: 700px) {
+  .board-canvas.single-format {
+    padding: 12px;
+  }
+
+  .single-scrapbook-page {
+    min-height: 450px;
+    padding: 18px 12px;
+  }
+
+  .single-scrapbook-page .canvas-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 145px;
+    gap: 14px;
+  }
+
+  .single-scrapbook-page .board-image img {
+    height: 110px;
+  }
+
+  .scrapbook-page-heading {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+}
+
+/* =========================================
+   STYLE 3: CLASSIC GRID
+========================================= */
+
+.board-canvas.grid-format .classic-grid-page {
+  width: 100%;
+  min-height: 480px;
+  padding: 25px;
+  background: #fffaf5;
+  border-radius: 5px;
+}
+
+.classic-grid-page .canvas-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 190px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.classic-grid-page .board-image {
+  min-width: 0;
+  overflow: hidden;
+  border: 5px solid white;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(74, 23, 36, 0.12);
+  transform: none;
+}
+
+.classic-grid-page .board-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================
+   STYLE 4: FREEFORM MOOD BOARD
+========================================= */
+
+.board-canvas.freeform-format {
+  min-height: 650px;
+  overflow: hidden;
+  background-color: #F8EEE7;
+  background-image:
+    radial-gradient(
+      rgba(122, 41, 61, 0.10) 1px,
+      transparent 1px
+    );
+  background-size: 20px 20px;
+}
+
+.freeform-page {
+  position: relative;
+  min-height: 550px;
+  width: 100%;
+  padding: 20px;
+}
+
+.freeform-page .canvas-images {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 510px;
+}
+
+.freeform-image-rnd {
+  overflow: visible;
+}
+
+.freeform-image-rnd .board-image {
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  background: white;
+  border: 1px solid #e8d9d2;
+  box-shadow: 0 5px 15px rgba(74, 23, 36, 0.16);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.freeform-image-rnd .board-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.freeform-image-rnd:nth-child(even) .board-image {
+  transform: rotate(3deg);
+}
+
+.freeform-image-rnd:nth-child(odd) .board-image {
+  transform: rotate(-3deg);
+}
+
+/* =========================================
+   STYLE 5: MAGAZINE COLLAGE
+========================================= */
+
+.board-canvas.magazine-format {
+  padding: 25px;
+  background: #EDE4DA;
+}
+
+.magazine-page {
+  min-height: 550px;
+  padding: 30px;
+  background: #fffaf5;
+  border-radius: 4px;
+  box-shadow: 0 8px 22px rgba(74, 23, 36, 0.12);
+}
+
+.magazine-heading {
+  margin-bottom: 30px;
+  padding-bottom: 18px;
+  text-align: center;
+  border-bottom: 2px solid var(--burgundy);
+}
+
+.magazine-heading > span {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.magazine-heading h2 {
+  margin: 12px 0 6px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 48px);
+  color: var(--burgundy);
+}
+
+.magazine-heading p {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+.magazine-page .canvas-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 175px;
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.magazine-page .board-image {
+  overflow: hidden;
+  border: 3px solid white;
+  box-shadow: 0 4px 10px rgba(74, 23, 36, 0.12);
+}
+
+.magazine-page .board-image:nth-child(4n + 1) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.magazine-page .board-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* =========================================
+   RESPONSIVE CANVAS STYLES
+========================================= */
+
+@media (max-width: 700px) {
+  .classic-grid-page .canvas-images,
+  .magazine-page .canvas-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 135px;
+    gap: 10px;
+  }
+
+  .board-canvas.freeform-format {
+    min-height: 550px;
+  }
+
+  .freeform-page {
+    padding: 10px;
+  }
+
+  .magazine-page {
+    padding: 16px;
+  }
+
+  .board-canvas.grid-format .classic-grid-page {
+    padding: 12px;
+  }
+}
+/* =========================================
+   INDIVIDUAL IMAGE FRAME STYLES
+========================================= */
+
+/* NORMAL IMAGE */
+
+.board-image.frame-normal {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  overflow: hidden;
+  clip-path: none;
+}
+
+
+/* POLAROID IMAGE */
+
+.board-image.frame-polaroid {
+  padding: 9px 9px 30px;
+  background: #fffdf9;
+  border: 1px solid #e8ddd4;
+  border-radius: 3px;
+  overflow: hidden;
+
+  box-shadow:
+    0 5px 14px rgba(74, 23, 36, 0.18),
+    0 2px 4px rgba(74, 23, 36, 0.08);
+}
+
+.board-image.frame-polaroid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 1px;
+}
+
+.board-image.frame-polaroid::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25px;
+  background: #fffdf9;
+}
+
+
+/* TORN PAPER IMAGE */
+
+.board-image.frame-torn {
+  padding: 9px;
+  background: #fffaf1;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+
+  clip-path: polygon(
+    2% 1%,
+    8% 2%,
+    14% 0%,
+    21% 2%,
+    29% 1%,
+    37% 3%,
+    45% 1%,
+    53% 2%,
+    61% 0%,
+    69% 2%,
+    77% 1%,
+    85% 3%,
+    93% 1%,
+    99% 3%,
+    98% 12%,
+    100% 20%,
+    98% 29%,
+    100% 38%,
+    98% 47%,
+    100% 56%,
+    98% 65%,
+    100% 74%,
+    98% 83%,
+    100% 92%,
+    97% 99%,
+    89% 97%,
+    81% 100%,
+    73% 98%,
+    65% 100%,
+    57% 98%,
+    49% 100%,
+    41% 98%,
+    33% 100%,
+    25% 98%,
+    17% 100%,
+    9% 98%,
+    1% 100%,
+    2% 90%,
+    0% 81%,
+    2% 72%,
+    0% 63%,
+    2% 54%,
+    0% 45%,
+    2% 36%,
+    0% 27%,
+    2% 18%,
+    0% 9%
+  );
+
+  box-shadow: 0 5px 14px rgba(74, 23, 36, 0.16);
+}
+
+.board-image.frame-torn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+/* SELECTED IMAGE HIGHLIGHT */
+
+.board-image.frame-polaroid.active-image,
+.board-image.frame-torn.active-image {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* CANVAS SIZE SELECTOR */
+
+.canvas-size-control {
+  margin: 24px 0;
+}
+
+.canvas-size-control h3 {
+  color: var(--burgundy);
+  font-family: 'Playfair Display', serif;
+  margin-bottom: 12px;
+}
+
+.canvas-size-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.canvas-size-option {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--burgundy);
+  cursor: pointer;
+  transition: 0.2s ease;
+  text-align: left;
+}
+
+.canvas-size-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.canvas-size-option.selected {
+  background: var(--burgundy);
+  color: white;
+  border-color: var(--burgundy);
+}
+
+.canvas-size-option small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+/* =================================
+   TEXT EDITOR
+================================= */
+
+.text-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.text-rnd {
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.text-element {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.text-element textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 5px;
+  overflow: hidden;
+  line-height: 1.3;
+  cursor: text;
+}
+
+.text-rnd.selected-text {
+  outline: 1px dashed var(--accent);
+}
+
+.delete-text-button {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 25px;
+  height: 25px;
+  border: none;
+  border-radius: 50%;
+  background: var(--burgundy);
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+  z-index: 30;
 }
