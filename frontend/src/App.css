@@ -90,6 +90,30 @@ input:focus-visible {
   color: var(--muted);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-templates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: var(--cream);
+  color: var(--dark);
+  font-size: 12px;
+  transition: 0.25s;
+}
+
+.header-templates:hover {
+  background: var(--blush);
+  border-color: var(--pink);
+}
+
 .header-download {
   display: flex;
   align-items: center;
@@ -662,6 +686,43 @@ input:focus-visible {
   color: var(--muted);
   font-size: 9px;
   letter-spacing: 1px;
+}
+
+.editor-bottom-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.export-board-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 24px;
+  border: none;
+  border-radius: 30px;
+  background: var(--burgundy);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(74, 23, 36, 0.18);
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.export-board-button:hover:not(:disabled) {
+  background: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(184, 121, 131, 0.28);
+}
+
+.export-board-button:disabled {
+  background: var(--muted);
+  box-shadow: none;
 }
 
 /* =========================================
@@ -1690,4 +1751,433 @@ input:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* =========================================
+   SEAMLESS FULL-BLEED MASONRY COLLAGE
+   Edge-to-edge Pinterest / moodboard layout
+========================================= */
+
+.board-canvas.collage-active,
+.board-canvas.single-format.collage-active,
+.board-canvas.grid-format.collage-active,
+.board-canvas.magazine-format.collage-active {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(74, 23, 36, 0.16);
+}
+
+.seamless-collage-grid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.seamless-collage-grid .collage-tile {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  overflow: hidden;
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.seamless-collage-grid .collage-tile:hover {
+  transform: none;
+  filter: brightness(0.96);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+  z-index: 4;
+}
+
+.seamless-collage-grid .collage-tile.active-image {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 5;
+}
+
+.seamless-collage-grid .collage-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.seamless-collage-grid .collage-tile.frame-polaroid {
+  padding: 6px 6px 20px;
+  background: #fffdf9;
+  box-shadow: 0 5px 14px rgba(74, 23, 36, 0.16), inset 0 0 0 1px #e8ddd4;
+  border-radius: 3px;
+}
+
+.seamless-collage-grid .collage-tile.frame-torn {
+  padding: 6px;
+  background: #fffaf1;
+  box-shadow: 0 5px 12px rgba(74, 23, 36, 0.14);
+}
+
+.seamless-collage-grid .collage-tile.frame-newspaper {
+  padding: 7px;
+  background: #eee8db;
+  border: 1px solid #a69d90;
+  box-shadow: 0 4px 12px rgba(60, 48, 36, 0.16);
+}
+
+.seamless-collage-grid .collage-tile.frame-newspaper img {
+  filter: grayscale(84%) contrast(1.06) sepia(16%);
+}
+
+.seamless-collage-grid .collage-tile.frame-magazine {
+  padding: 7px;
+  background: #fffdf9;
+  border: 2px solid var(--burgundy);
+  box-shadow: 0 6px 16px rgba(74, 23, 36, 0.15);
+}
+
+.seamless-collage-grid .collage-tile.frame-rounded {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.seamless-collage-grid .collage-tile.frame-vintage {
+  padding: 5px;
+  background: #f6ece0;
+  box-shadow: 0 4px 12px rgba(74, 48, 36, 0.14);
+}
+
+.seamless-collage-grid .collage-tile.frame-vintage img {
+  filter: sepia(34%) saturate(85%) contrast(0.95) brightness(1.03);
+}
+
+.seamless-collage-grid .collage-tile.frame-tape {
+  padding: 6px;
+  background: #fffdf9;
+  overflow: visible;
+  box-shadow: 0 5px 14px rgba(74, 23, 36, 0.14);
+}
+
+.seamless-collage-grid .collage-tile.frame-film {
+  padding: 14px 6px;
+  background: #241c1b;
+  border-radius: 4px;
+  box-shadow: 0 5px 14px rgba(36, 28, 27, 0.25);
+}
+
+.seamless-collage-grid .collage-tile.frame-film::before,
+.seamless-collage-grid .collage-tile.frame-film::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 5px;
+  background: repeating-linear-gradient(
+    to right,
+    #faf5f0 0px,
+    #faf5f0 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  border-radius: 1px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.seamless-collage-grid .collage-tile.frame-film::before { top: 4px; }
+.seamless-collage-grid .collage-tile.frame-film::after { bottom: 4px; }
+
+.seamless-collage-grid .collage-tile.frame-circle {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.seamless-collage-grid .collage-tile.frame-oval {
+  border-radius: 50% / 50%;
+  overflow: hidden;
+}
+
+.seamless-collage-grid .collage-tile.frame-arch {
+  border-radius: 999px 999px 4px 4px;
+  overflow: hidden;
+}
+
+.seamless-collage-grid .collage-tile.frame-blob {
+  border-radius: 62% 38% 46% 54% / 55% 44% 56% 45%;
+  overflow: hidden;
+}
+
+/* Handmade tape & pushpin accents */
+.scrapbook-tape-deco {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 44%;
+  max-width: 92px;
+  height: 16px;
+  transform: translateX(-50%) rotate(-5deg);
+  background: rgba(233, 188, 198, 0.82);
+  border: 1px solid rgba(184, 121, 131, 0.25);
+  box-shadow: 0 2px 4px rgba(74, 23, 36, 0.12);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.scrapbook-pin-deco {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3dfca, #b88c62);
+  border: 1px solid rgba(90, 62, 38, 0.45);
+  box-shadow: 0 3px 5px rgba(74, 23, 36, 0.26);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Drag & drop reorder feedback */
+.seamless-collage-grid .collage-tile.dragging-tile {
+  opacity: 0.42;
+}
+
+.seamless-collage-grid .collage-tile.drag-over-tile {
+  outline: 3px dashed var(--burgundy);
+  outline-offset: -4px;
+  filter: brightness(1.06);
+  z-index: 12 !important;
+}
+
+/* Paper background textures for Scrapbook mode */
+.board-canvas.paper-bg-dots {
+  background-image: radial-gradient(rgba(122, 41, 61, 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.board-canvas.paper-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(122, 74, 65, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(122, 74, 65, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.board-canvas.paper-bg-lined {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 23px,
+    rgba(150, 130, 125, 0.22) 24px
+  );
+}
+
+.board-canvas.paper-bg-linen,
+.board-canvas.paper-bg-kraft,
+.board-canvas.paper-bg-newsprint {
+  background-image: radial-gradient(rgba(74, 48, 36, 0.06) 0.7px, transparent 0.7px);
+  background-size: 7px 7px;
+}
+
+/* Universal frame effects (works in notebook & freeform too) */
+.board-image.frame-newspaper {
+  padding: 6px;
+  background: #eee8db;
+  border: 1px solid #a69d90;
+}
+.board-image.frame-newspaper img {
+  filter: grayscale(84%) contrast(1.06) sepia(16%);
+}
+.board-image.frame-magazine {
+  padding: 6px;
+  background: #fffdf9;
+  border: 2px solid var(--burgundy);
+}
+.board-image.frame-rounded {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.board-image.frame-vintage {
+  padding: 5px;
+  background: #f6ece0;
+}
+.board-image.frame-vintage img {
+  filter: sepia(34%) saturate(85%) contrast(0.95) brightness(1.03);
+}
+.board-image.frame-tape {
+  padding: 6px;
+  background: #fffdf9;
+}
+.board-image.frame-film {
+  padding: 12px 6px;
+  background: #241c1b;
+  border-radius: 4px;
+}
+.board-image.frame-circle {
+  border-radius: 50%;
+  overflow: hidden;
+}
+.board-image.frame-oval {
+  border-radius: 50% / 50%;
+  overflow: hidden;
+}
+.board-image.frame-arch {
+  border-radius: 999px 999px 4px 4px;
+  overflow: hidden;
+}
+.board-image.frame-blob {
+  border-radius: 62% 38% 46% 54% / 55% 44% 56% 45%;
+  overflow: hidden;
+}
+
+/* Ensure board title is always legible */
+.canvas-title h2 {
+  color: var(--burgundy);
+}
+
+/* Freeform & Notebook auto-fit stages (fits 10, 20, 40+ images inside canvas) */
+.board-canvas.freeform-format.freeform-active {
+  min-height: 0;
+  padding: 0;
+}
+
+.board-canvas.freeform-active .freeform-page {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.board-canvas.freeform-active .freeform-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd {
+  overflow: visible;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .board-image {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-polaroid {
+  padding: 5px 5px 18px;
+  background: #fffdf9;
+  box-shadow: 0 5px 14px rgba(74, 23, 36, 0.16), inset 0 0 0 1px #e8ddd4;
+  border-radius: 3px;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-tape {
+  padding: 5px;
+  background: #fffdf9;
+  box-shadow: 0 5px 14px rgba(74, 23, 36, 0.14);
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-torn {
+  padding: 5px;
+  background: #fffaf1;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-vintage {
+  padding: 4px;
+  background: #f6ece0;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-newspaper {
+  padding: 5px;
+  background: #eee8db;
+  border: 1px solid #a69d90;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-magazine {
+  padding: 5px;
+  background: #fffdf9;
+  border: 2px solid var(--burgundy);
+}
+
+.board-canvas.freeform-active .freeform-image-rnd .freeform-tile.frame-film {
+  padding: 10px 5px;
+  background: #241c1b;
+  border-radius: 4px;
+}
+
+.board-canvas.freeform-active .freeform-image-rnd:nth-child(even) .board-image,
+.board-canvas.freeform-active .freeform-image-rnd:nth-child(odd) .board-image {
+  transform: none;
+}
+
+.board-canvas.notebook-format .notebook-spread-fit {
+  position: absolute;
+  inset: 16px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+}
+
+.board-canvas.notebook-format .notebook-spread-fit .notebook-page {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.board-canvas.notebook-format .notebook-spread-fit .notebook-page-label {
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.board-canvas.notebook-format .notebook-collage-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sticker layering (behind vs over images) */
+.sticker-layer-back {
+  z-index: 1;
+}
+
+.seamless-collage-grid {
+  z-index: 5;
+}
+
+.sticker-layer-front {
+  z-index: 15;
+}
+
+.text-layer {
+  z-index: 25;
+}
+
+.sticker-svg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 3px 5px rgba(74, 23, 36, 0.14));
+}
+
+.sticker-rnd.selected-sticker {
+  outline: 1.5px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+.sticker-rnd.selected-sticker .sticker-actions {
+  display: flex;
 }

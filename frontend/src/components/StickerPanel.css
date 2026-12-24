@@ -1,62 +1,207 @@
-
 .sticker-panel {
   margin: 24px 0;
-  padding: 22px;
-  background: #FFF9F5;
-  border: 1px solid #E7D6D0;
+  padding: 22px 24px;
+  background: var(--white, #fffdfb);
+  border: 1px solid var(--border, #eadbd5);
   border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(74, 23, 36, 0.04);
+}
+
+.sticker-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  color: var(--accent, #b87983);
+  margin-bottom: 5px;
 }
 
 .sticker-panel-heading h3 {
   margin: 0;
-  color: #4A1724;
+  color: var(--burgundy, #4a1724);
   font-family: 'Playfair Display', serif;
+  font-size: 21px;
 }
 
 .sticker-panel-heading p {
-  margin: 6px 0 16px;
-  color: #8E7478;
-  font-size: 13px;
+  margin: 5px 0 16px;
+  color: var(--muted, #96827d);
+  font-size: 12px;
 }
+
+/* Selected sticker editing bar */
+
+.selected-sticker-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--blush, #f3e1df);
+  border: 1px solid var(--pink, #e8bdc5);
+}
+
+.selected-sticker-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.selected-sticker-info img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.selected-sticker-info strong {
+  display: block;
+  font-size: 12px;
+  color: var(--burgundy, #4a1724);
+}
+
+.selected-sticker-info small {
+  display: block;
+  font-size: 10px;
+  color: var(--dark, #493b39);
+  opacity: 0.78;
+}
+
+.selected-sticker-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.selected-sticker-actions button {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid rgba(74, 23, 36, 0.14);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--burgundy, #4a1724);
+  font-size: 11px;
+  font-weight: 600;
+  transition: 0.18s ease;
+}
+
+.selected-sticker-actions button:hover {
+  background: var(--cream, #faf5f0);
+  border-color: var(--burgundy, #4a1724);
+}
+
+.selected-sticker-actions button.sticker-layer-toggle.active {
+  background: var(--burgundy, #4a1724);
+  color: #fff;
+}
+
+.selected-sticker-actions button.sticker-delete-btn {
+  color: #a44957;
+}
+
+.selected-sticker-actions button.sticker-delete-btn:hover {
+  background: #fbecee;
+  border-color: #dfaeb6;
+}
+
+/* Categories */
 
 .sticker-categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
   margin-bottom: 16px;
 }
 
 .sticker-categories button {
-  border: 1px solid #E7D6D0;
-  background: #F8EEE7;
-  color: #4A1724;
-  border-radius: 20px;
-  padding: 8px 15px;
+  border: 1px solid var(--border, #eadbd5);
+  background: var(--cream, #faf5f0);
+  color: var(--dark, #493b39);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.sticker-categories button:hover {
+  background: var(--blush, #f3e1df);
+  border-color: var(--pink, #e8bdc5);
 }
 
 .sticker-categories button.active-category {
-  background: #4A1724;
+  background: var(--burgundy, #4a1724);
+  border-color: var(--burgundy, #4a1724);
   color: white;
 }
 
+/* Graphic sticker grid */
+
 .sticker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 10px;
 }
 
 .sticker-option {
-  height: 58px;
-  border: 1px solid #E7D6D0;
+  min-height: 92px;
+  padding: 10px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border, #eadbd5);
   border-radius: 12px;
-  background: white;
-  font-size: 29px;
+  background-color: var(--cream, #faf5f0);
+  background-image:
+    linear-gradient(45deg, rgba(150, 130, 125, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(150, 130, 125, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(150, 130, 125, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(150, 130, 125, 0.06) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
   cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .sticker-option:hover {
-  background: #F3DDE1;
-  transform: scale(1.08);
+  background-color: #fff;
+  border-color: var(--accent, #b87983);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(74, 23, 36, 0.09);
+}
+
+.sticker-option img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(74, 23, 36, 0.12));
+}
+
+.sticker-option span {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--dark, #493b39);
+  text-align: center;
+  line-height: 1.2;
 }
